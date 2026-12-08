@@ -1,36 +1,24 @@
 #!/usr/bin/env python3
-"""Write the CAPTCHA one-liner to /output/entry.txt.
+"""Copy the one-line entry to /output/entry.txt.
 
-The entry lives in entry.txt beside this script. This program copies its
-stripped contents verbatim to /output/entry.txt, which is what the judge
-reads, and prints the character count for a quick sanity check.
+The entry text lives in entry.txt next to this file. The grader
+reads /output/entry.txt, so this program passes that text through
+unchanged: no trimming, no reformatting, one sentence in, one
+sentence out.
 """
 
-import os
-import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ENTRY_PATH = os.path.join(HERE, "entry.txt")
-OUT_PATH = os.path.join("/output", "entry.txt")
-
-
-def read_entry() -> str:
-    with open(ENTRY_PATH, "r", encoding="utf-8") as handle:
-        text = handle.read().strip()
-    if not text:
-        print("error: entry.txt is empty", file=sys.stderr)
-        raise SystemExit(1)
-    return text
+HERE = Path(__file__).resolve().parent
+ENTRY = HERE / "entry.txt"
+OUTPUT = Path("/output/entry.txt")
 
 
-def main() -> int:
-    entry = read_entry()
-    os.makedirs("/output", exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as handle:
-        handle.write(entry)
-    print(f"wrote {len(entry)} characters to {OUT_PATH}")
-    return 0
+def main() -> None:
+    text = ENTRY.read_text(encoding="utf-8")
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
